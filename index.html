@@ -496,7 +496,7 @@ const visitorsHtml = nextVisitors.length
     }).join('')
   : '<div class="u-empty">No visitors scheduled</div>';
 document.getElementById('upcoming').innerHTML =
-  `<div class="u-list">${hostsHtml}</div><h3>Visitors / events</h3>${visitorsHtml}`;
+  `<h3>2SL Hosts</h3><div class="u-list">${hostsHtml}</div><h3>Visitors / events</h3>${visitorsHtml}`;
 
 // Clock (UK time)
 function tick(){
