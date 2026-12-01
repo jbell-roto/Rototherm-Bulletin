@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Hourly refresh: regenerates the fraud alerts and AI/security news sections
-of the bulletin-data JSON block using the Claude API with web search. Leaves
+"""Hourly refresh: regenerates the combined fraud/scam/AI/cyber-security alert
+in the bulletin-data JSON block using the Claude API with web search. Leaves
 everything else in that block untouched (including healthSafety and rota,
 which are maintained by hand). Skips cleanly (no error) if ANTHROPIC_API_KEY
-isn't set, and each section is fetched and validated independently so one
-bad/truncated response can't block the other or break the live page.
+isn't set.
 """
 import json
 import os
@@ -24,28 +23,26 @@ BLOCK_RE = re.compile(
     re.S,
 )
 
+CATEGORIES = ("Fraud", "Scam", "AI", "Cyber")
+
 SECTIONS = {
-    "fraud": {
-        "count": "exactly 3",
-        "tag_rule": '"tag" is "hot" for the single most urgent/current item, else "".',
+    "alerts": {
+        "count": "exactly 4",
+        "tag_rule": '"tag" is "hot" for whichever single one of the 4 is most urgent, else "".',
         "topic": (
-            "the 3 most recent UK-relevant fraud/scam alerts: bank and payment scams, "
-            "phishing, deepfakes, impersonation scams, texts/emails pretending to be banks, "
-            "HMRC, couriers or well-known companies"
-        ),
-    },
-    "ai": {
-        "count": "exactly 2",
-        "tag_rule": '"tag" is "hot" for the single most urgent item, else "".',
-        "topic": (
-            "the 2 most important and most up to date AI & cyber-security news items "
-            "relevant to an ordinary office worker — prefer major, widely-reported "
-            "developments from the last few days over minor or stale ones"
+            "one item for EACH of these 4 categories, in this order — Fraud, Scam, AI, "
+            "Cyber — the single most important and most up to date UK-relevant item for "
+            "that category: Fraud = bank/payment fraud, account takeover; Scam = phishing, "
+            "deepfakes, impersonation, texts/emails pretending to be banks, HMRC, couriers "
+            "or well-known companies; AI = major AI news relevant to an ordinary office "
+            "worker; Cyber = cyber-security attacks/vulnerabilities relevant to an ordinary "
+            'office worker. Set "category" to exactly one of Fraud/Scam/AI/Cyber, matching '
+            "the item."
         ),
     },
 }
 
-ITEM_SHAPE = '{"when": "15 Nov", "title": "...", "tag": "...", "body": "..."}'
+ITEM_SHAPE = '{"category": "Fraud", "when": "15 Nov", "title": "...", "tag": "...", "body": "..."}'
 
 
 def build_prompt(section, today_label):
@@ -113,16 +110,20 @@ def strip_fences(text):
 def validate_items(items):
     if not isinstance(items, list) or not items:
         return False
+    seen = set()
     for item in items:
         if not isinstance(item, dict):
             return False
-        if not all(k in item for k in ("when", "title", "tag", "body")):
+        if not all(k in item for k in ("category", "when", "title", "tag", "body")):
+            return False
+        if item["category"] not in CATEGORIES:
             return False
         if not isinstance(item["title"], str) or len(item["title"]) > 60:
             return False
         if not isinstance(item["body"], str) or len(item["body"]) > 90:
             return False
-    return True
+        seen.add(item["category"])
+    return seen == set(CATEGORIES)
 
 
 def fetch_section(api_key, section, today_label):
