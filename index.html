@@ -192,6 +192,15 @@
   "detail": "",
   "until": "2026-12-10"
  },
+ "events": [
+  {"name": "Christmas Do", "start": "2026-12-11", "end": "2026-12-11"},
+  {"name": "Christmas Shut Down", "start": "2026-12-24", "end": "2027-01-03"},
+  {"name": "Six Nations", "start": "2027-02-05", "end": "2027-03-13"},
+  {"name": "Easter", "start": "2027-03-26", "end": "2027-03-29"},
+  {"name": "May Bank Holiday", "start": "2027-05-03", "end": "2027-05-03"},
+  {"name": "May Bank Holiday", "start": "2027-05-31", "end": "2027-05-31"},
+  {"name": "Summer Bank Holiday", "start": "2027-08-30", "end": "2027-08-30"}
+ ],
  "services": [
   {
    "name": "Outlook / Exchange",
@@ -534,11 +543,33 @@ const todayISO = new Date().toLocaleDateString('en-CA', {timeZone: 'Europe/Londo
 
 // Alert banner — an optional "until" (YYYY-MM-DD) auto-hides it after that
 // date, so a one-off notice like "jumper day" doesn't need a manual takedown.
+// Once there's no active manual notice, it falls back to the next upcoming
+// entry from the Events spreadsheet, picked and formatted from today's date —
+// so it keeps itself current with no further editing.
+const fmtEventLong = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London'});
+const fmtEventShort = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', timeZone: 'Europe/London'});
+const nextEvent = (list) => (list || [])
+  .slice()
+  .sort((a, b) => a.start.localeCompare(b.start))
+  .find(e => (e.end || e.start) >= todayISO);
+
 const al = document.getElementById('alert');
 if (D.alert && D.alert.show && (!D.alert.until || todayISO <= D.alert.until)) {
   document.getElementById('alertTag').textContent = D.alert.tag;
   document.getElementById('alertMsg').innerHTML = esc(D.alert.text) + (D.alert.detail ? `<br><span>${esc(D.alert.detail)}</span>` : '');
-} else al.classList.add('hidden');
+} else {
+  const ev = nextEvent(D.events);
+  if (ev) {
+    const when = ev.end && ev.end !== ev.start
+      ? `${fmtEventShort(ev.start)} – ${fmtEventShort(ev.end)}`
+      : fmtEventLong(ev.start);
+    document.getElementById('alertTag').textContent = 'COMING UP';
+    document.getElementById('alertMsg').innerHTML = `${esc(ev.name)} <span>${esc(when)}</span>`;
+    al.classList.remove('hidden');
+  } else {
+    al.classList.add('hidden');
+  }
+}
 
 // Service status — only render rows that aren't "ok"; show an all-clear state otherwise
 function renderServices(list){
