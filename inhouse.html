@@ -186,7 +186,7 @@ document.getElementById('gym').innerHTML = gym.challenge
 
 // Upcoming 2SL hosts — auto-advances to the next 3 dates from today (UK time),
 // same pattern as the main bulletin's rota, so it never needs a manual weekly update.
-const nextHosts = (D.hosts || []).filter(h => h.date >= todayISO).slice(0, 3);
+const nextHosts = (D.hosts || []).filter(h => h.date >= todayISO).slice(0, 4);
 document.getElementById('hosts').innerHTML = nextHosts.length
   ? nextHosts.map(h => {
       const label = new Date(h.date + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short'});
