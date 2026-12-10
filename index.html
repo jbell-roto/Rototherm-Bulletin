@@ -43,11 +43,16 @@
   .upcoming{grid-column:2;grid-row:1}
   .alerts{grid-column:3;grid-row:1 / span 2}
   .hr-card{grid-column:2;grid-row:2}
+  /* While the Christmas Do plan is showing, free up Service Status's space so
+     the HR card can split into a payday half and a plan half, side by side. */
+  body.xmas-layout .status{display:none}
+  body.xmas-layout .hr-card{grid-column:1 / span 2;grid-row:2}
+  .hr-split{display:flex;gap:2vw;height:100%}
+  .hr-half{flex:1;min-width:0}
   .hr-card .u-empty{color:var(--muted);font-size:1.1vw}
   .hr-item{display:flex;flex-direction:column;gap:.3vw}
   .hr-lbl{font-size:0.857vw;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
   .hr-val{font-size:1.8vw;font-weight:800}
-  .hr-plan{margin-top:.8vw}
   .hr-plan h3{font-size:0.857vw;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin:0 0 .3vw}
   .hr-plan ul{list-style:none}
   .hr-plan li{font-size:1vw;line-height:1.4;padding:.3vw 0;border-bottom:1px solid var(--line)}
@@ -630,16 +635,20 @@ document.getElementById('alerts').innerHTML = items((D.alerts || []).slice(0, 4)
 // embedded here; this just shows whichever row hasn't had its cut-off pass yet.
 const fmtUK = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'Europe/London'});
 const nextPayroll = (D.payroll || []).find(p => p.approve >= todayISO);
-let hrHtml = nextPayroll
+const payrollHtml = nextPayroll
   ? `<div class="hr-item"><span class="hr-lbl">Payday cut-off</span><span class="hr-val">${esc(fmtUK(nextPayroll.approve))}</span></div>`
     + `<div class="hr-item" style="margin-top:.6vw"><span class="hr-lbl">Payment date</span><span class="hr-val">${esc(fmtUK(nextPayroll.payment))}</span></div>`
   : '<div class="u-empty">Payday cut-off — to be confirmed</div>';
 // Christmas Do plan — shown only up to its "until" date, so it clears itself
-// from the HR card without needing a manual takedown afterwards.
-if (D.xmasDoPlan && todayISO <= D.xmasDoPlan.until) {
-  hrHtml += `<div class="hr-plan"><h3>Christmas Do — The Plan</h3><ul>${D.xmasDoPlan.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
-}
-document.getElementById('hr').innerHTML = hrHtml;
+// from the HR card without needing a manual takedown afterwards. While it's
+// showing, Service Status makes way so the card can split into a payday half
+// and a plan half, side by side, instead of stacking on top of each other.
+const showXmasPlan = D.xmasDoPlan && todayISO <= D.xmasDoPlan.until;
+document.body.classList.toggle('xmas-layout', showXmasPlan);
+document.getElementById('hr').innerHTML = showXmasPlan
+  ? `<div class="hr-split"><div class="hr-half">${payrollHtml}</div>`
+    + `<div class="hr-half hr-plan"><h3>Christmas Do — The Plan</h3><ul>${D.xmasDoPlan.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div></div>`
+  : payrollHtml;
 
 // Health & Safety — live figures from RotoCentral. More near misses reported isn't
 // shown as worse (reporting them is the point); minor/lost-time/RIDDOR are, fewer is good.
