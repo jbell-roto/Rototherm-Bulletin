@@ -57,6 +57,7 @@
   .hr-plan ul{list-style:none}
   .hr-plan li{font-size:1vw;line-height:1.4;padding:.3vw 0;border-bottom:1px solid var(--line)}
   .hr-plan li:last-child{border-bottom:none}
+  .hr-plan .time{font-weight:800;color:var(--text)}
   .hs-card{grid-column:1;grid-row:1}
   .hs-headline{display:flex;align-items:center;gap:.7vw;margin-bottom:.7vw}
   .hs-headline .n{font-size:2vw;font-weight:800;color:var(--text);line-height:1}
@@ -647,7 +648,7 @@ const showXmasPlan = D.xmasDoPlan && todayISO <= D.xmasDoPlan.until;
 document.body.classList.toggle('xmas-layout', showXmasPlan);
 document.getElementById('hr').innerHTML = showXmasPlan
   ? `<div class="hr-split"><div class="hr-half">${payrollHtml}</div>`
-    + `<div class="hr-half hr-plan"><h3>Christmas Do — The Plan</h3><ul>${D.xmasDoPlan.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div></div>`
+    + `<div class="hr-half hr-plan"><h3>Christmas Do — The Plan</h3><ul>${D.xmasDoPlan.items.map(i => `<li>${esc(i).replace(/^(\d{1,2}:\d{2}(?:am|pm))/i, '<span class="time">$1</span>')}</li>`).join('')}</ul></div></div>`
   : payrollHtml;
 
 // Health & Safety — live figures from RotoCentral. More near misses reported isn't
