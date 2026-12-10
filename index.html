@@ -47,6 +47,11 @@
   .hr-item{display:flex;flex-direction:column;gap:.3vw}
   .hr-lbl{font-size:0.857vw;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
   .hr-val{font-size:1.8vw;font-weight:800}
+  .hr-plan{margin-top:.8vw}
+  .hr-plan h3{font-size:0.857vw;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin:0 0 .3vw}
+  .hr-plan ul{list-style:none}
+  .hr-plan li{font-size:1vw;line-height:1.4;padding:.3vw 0;border-bottom:1px solid var(--line)}
+  .hr-plan li:last-child{border-bottom:none}
   .hs-card{grid-column:1;grid-row:1}
   .hs-headline{display:flex;align-items:center;gap:.7vw;margin-bottom:.7vw}
   .hs-headline .n{font-size:2vw;font-weight:800;color:var(--text);line-height:1}
@@ -165,7 +170,7 @@
 
   <section class="card hr-card">
     <h2><i class="dot" style="background:var(--info)"></i>HR</h2>
-    <div id="hr"></div>
+    <div class="scroll"><div class="scroll-inner" id="hr"></div></div>
   </section>
 
   <section class="card status">
@@ -526,6 +531,17 @@
    "payment": "2027-09-28"
   }
  ],
+ "xmasDoPlan": {
+  "until": "2026-12-11",
+  "items": [
+   "11:00am: Stop work",
+   "11:15am: Minibus DEPARTS for Blanco's (be ready, it won't wait!)",
+   "Lunch at Blanco's",
+   "1:30pm: We move on to The Railway pub, Port Talbot (9 min walk / 5 min drive)",
+   "1:30pm: Minibus back to work",
+   "6:00pm: Work event ends"
+  ]
+ },
  "rules": [
   {
    "big": "159",
@@ -614,10 +630,16 @@ document.getElementById('alerts').innerHTML = items((D.alerts || []).slice(0, 4)
 // embedded here; this just shows whichever row hasn't had its cut-off pass yet.
 const fmtUK = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'Europe/London'});
 const nextPayroll = (D.payroll || []).find(p => p.approve >= todayISO);
-document.getElementById('hr').innerHTML = nextPayroll
+let hrHtml = nextPayroll
   ? `<div class="hr-item"><span class="hr-lbl">Payday cut-off</span><span class="hr-val">${esc(fmtUK(nextPayroll.approve))}</span></div>`
     + `<div class="hr-item" style="margin-top:.6vw"><span class="hr-lbl">Payment date</span><span class="hr-val">${esc(fmtUK(nextPayroll.payment))}</span></div>`
   : '<div class="u-empty">Payday cut-off — to be confirmed</div>';
+// Christmas Do plan — shown only up to its "until" date, so it clears itself
+// from the HR card without needing a manual takedown afterwards.
+if (D.xmasDoPlan && todayISO <= D.xmasDoPlan.until) {
+  hrHtml += `<div class="hr-plan"><h3>Christmas Do — The Plan</h3><ul>${D.xmasDoPlan.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`;
+}
+document.getElementById('hr').innerHTML = hrHtml;
 
 // Health & Safety — live figures from RotoCentral. More near misses reported isn't
 // shown as worse (reporting them is the point); minor/lost-time/RIDDOR are, fewer is good.
