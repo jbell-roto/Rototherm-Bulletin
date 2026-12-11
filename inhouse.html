@@ -64,8 +64,14 @@
   .rank-name{flex:1;font-weight:700;font-size:1.22vw;line-height:1.2}
   .rank-score{flex:none;font-weight:800;font-size:1.22vw;font-variant-numeric:tabular-nums}
 
-  /* Gym challenge — the challenge name plus a highlighted current-winner callout */
-  .gym-challenge{font-size:1.25vw;font-weight:700;margin-bottom:.7vw}
+  /* Gym challenge — category label, challenge name/format, rules, tagline, then a
+     highlighted current-winner callout */
+  .gym-label{font-size:0.78vw;font-weight:800;color:var(--minor);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2vw}
+  .gym-title{font-size:1.5vw;font-weight:800;margin-bottom:.3vw}
+  .gym-format{font-size:1vw;font-weight:700;color:var(--muted);margin-bottom:.6vw}
+  .gym-rules{list-style:disc;padding-left:1.1vw;margin-bottom:.6vw}
+  .gym-rules li{font-size:0.95vw;line-height:1.4;color:var(--text)}
+  .gym-tagline{font-size:1vw;font-weight:700;color:var(--minor);margin-bottom:.7vw}
   .gym-winner{display:flex;align-items:center;gap:.8vw;background:var(--panel2);border-radius:.7vw;padding:.8vw .9vw}
   .gym-winner .trophy{flex:none;width:2.6vw;height:2.6vw;border-radius:50%;background:rgba(245,176,20,.15);border:1px solid rgba(245,176,20,.5);display:grid;place-items:center;font-size:1.3vw}
   .gym-winner b{display:block;font-size:1.5vw;font-weight:800}
@@ -99,7 +105,7 @@
 <main>
   <section class="card react-card">
     <h2><i class="dot" style="background:var(--minor)"></i>REACT — Leadership Scoreboard</h2>
-    <div class="scroll"><div class="scroll-inner" id="reactBoard"></div></div>
+    <div class="scroll no-autoscroll"><div class="scroll-inner" id="reactBoard"></div></div>
   </section>
 
   <section class="card gym-card">
@@ -143,7 +149,14 @@
   { "name": "Example Person 6", "points": 60 }
  ],
  "gym": {
-  "challenge": "Example challenge — e.g. Most press-ups in a month",
+  "label": "RotoGym",
+  "challenge": "Burpee Challenge",
+  "format": "Total reps — 2 minutes, as many reps as possible",
+  "rules": [
+   "Chest to the floor, feet off the ground.",
+   "Reps must be witnessed."
+  ],
+  "tagline": "You against You!",
   "winner": "Example Person",
   "note": "Example stat — e.g. 312 reps"
  },
@@ -276,10 +289,15 @@ document.getElementById('reactBoard').innerHTML = top6.length
   ? top6.map((p, i) => `<div class="rank-row" data-rank="${i + 1}"><span class="rank-badge">${i + 1}</span><span class="rank-name">${esc(p.name)}</span><span class="rank-score">${esc(p.points)}</span></div>`).join('')
   : '<div class="u-empty">No scores yet</div>';
 
-// Gym challenge — the current challenge plus a highlighted current-winner callout
+// Gym challenge — category label, challenge name/format, rules, tagline, then a
+// highlighted current-winner callout
 const gym = D.gym || {};
 document.getElementById('gym').innerHTML = gym.challenge
-  ? `<div class="gym-challenge">${esc(gym.challenge)}</div>` +
+  ? (gym.label ? `<div class="gym-label">${esc(gym.label)}</div>` : '') +
+    `<div class="gym-title">${esc(gym.challenge)}</div>` +
+    (gym.format ? `<div class="gym-format">${esc(gym.format)}</div>` : '') +
+    (gym.rules && gym.rules.length ? `<ul class="gym-rules">${gym.rules.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '') +
+    (gym.tagline ? `<div class="gym-tagline">${esc(gym.tagline)}</div>` : '') +
     `<div class="gym-winner"><div class="trophy">🏆</div><div><b>${esc(gym.winner)}</b>${gym.note ? `<span>${esc(gym.note)}</span>` : ''}</div></div>`
   : '<div class="u-empty">No challenge set</div>';
 
@@ -316,7 +334,7 @@ function tick(){
 tick(); setInterval(tick, 10000);
 
 // Gentle auto-scroll for any panel whose content overflows (TV has no mouse)
-document.querySelectorAll('.scroll').forEach(box => {
+document.querySelectorAll('.scroll:not(.no-autoscroll)').forEach(box => {
   const inner = box.querySelector('.scroll-inner');
   let pos = 0, dir = 1, pause = 175;
   setInterval(() => {
