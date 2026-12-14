@@ -63,6 +63,7 @@
   .rank-row[data-rank="3"] .rank-badge{background:rgba(217,119,6,.22);color:#fdba74;border:1px solid rgba(217,119,6,.5)}
   .rank-name{flex:1;font-weight:700;font-size:1.22vw;line-height:1.2}
   .rank-score{flex:none;font-weight:800;font-size:1.22vw;font-variant-numeric:tabular-nums}
+  .coming-soon{color:var(--muted);font-size:1.8vw;font-weight:700;text-align:center;padding-top:3vw}
 
   /* Gym challenge — category label, challenge name/format, rules, tagline, then a
      highlighted current-winner callout */
@@ -282,12 +283,15 @@ if (D.alert && D.alert.show && (!D.alert.until || todayISO <= D.alert.until)) {
   al.classList.add('hidden');
 }
 
-// REACT leaderboard — always re-sorted by points and capped to the top 6,
-// so the data doesn't need to be kept in rank order by hand.
+// REACT leaderboard — showing "Coming soon" for now while real scores aren't ready;
+// the ranking logic below is unused meanwhile but left in place to switch back on.
 const top6 = (D.reactBoard || []).slice().sort((a, b) => b.points - a.points).slice(0, 6);
+document.getElementById('reactBoard').innerHTML = '<div class="coming-soon">Coming soon</div>';
+/*
 document.getElementById('reactBoard').innerHTML = top6.length
   ? top6.map((p, i) => `<div class="rank-row" data-rank="${i + 1}"><span class="rank-badge">${i + 1}</span><span class="rank-name">${esc(p.name)}</span><span class="rank-score">${esc(p.points)}</span></div>`).join('')
   : '<div class="u-empty">No scores yet</div>';
+*/
 
 // Gym challenge — category label, challenge name/format, rules, tagline, then a
 // highlighted current-winner callout
