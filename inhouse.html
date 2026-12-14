@@ -86,9 +86,17 @@
   .ticker-track span::before{content:"●";color:var(--info);margin-right:.8vw;font-size:0.632vw;vertical-align:middle}
   @keyframes tick{to{transform:translateX(-100%)}}
   .updated{flex:none;font-size:0.857vw;color:var(--dim)}
+
+  /* Button to switch to the other screen (main bulletin) — vertically centred on
+     the right edge, clear of the clock up top and the ticker down below; same spot
+     on both pages */
+  .switch-btn{position:fixed;top:50%;right:1vw;transform:translateY(-50%);width:3.2vw;height:3.2vw;border-radius:50%;background:rgba(96,165,250,.16);border:1px solid rgba(96,165,250,.55);color:var(--info);display:grid;place-items:center;font-size:1.6vw;font-weight:800;text-decoration:none;cursor:pointer;z-index:50}
+  .switch-btn:hover{background:rgba(96,165,250,.3)}
 </style>
 </head>
 <body>
+
+<a class="switch-btn" href="index.html" title="Switch to the main bulletin" onclick="try{localStorage.setItem('boardSwitchAt', String(Date.now()))}catch(e){}">&#8592;</a>
 
 <header>
   <div class="brand">
@@ -351,6 +359,23 @@ document.querySelectorAll('.scroll:not(.no-autoscroll)').forEach(box => {
     inner.style.transform = `translateY(${-pos}px)`;
   }, 40);
 });
+
+// Auto-switch to the main bulletin every few hours — shared timestamp in
+// localStorage, since a screen only ever has one of these two pages open at a
+// time. Piggybacks on the existing 30-minute page refresh above to re-check.
+(function(){
+  try {
+    const SWITCH_HOURS = 3;
+    const last = parseInt(localStorage.getItem('boardSwitchAt') || '0', 10);
+    const now = Date.now();
+    if (!last) {
+      localStorage.setItem('boardSwitchAt', String(now));
+    } else if (now - last >= SWITCH_HOURS * 3600 * 1000) {
+      localStorage.setItem('boardSwitchAt', String(now));
+      location.href = 'index.html';
+    }
+  } catch (e) { /* localStorage unavailable (e.g. private browsing) — auto-switch just won't run */ }
+})();
 </script>
 </body>
 </html>
