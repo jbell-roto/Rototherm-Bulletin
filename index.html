@@ -35,7 +35,7 @@
   .alert .msg{font-size:1.53vw;font-weight:600;line-height:1.35}
   .alert .msg span{color:#fca5a5;font-weight:500}
   @keyframes pulse{50%{opacity:.55}}
-  main{display:grid;grid-template-columns:1.05fr 1fr 1.2fr;grid-template-rows:1.15fr .85fr;gap:1vw;min-height:0}
+  main{display:grid;grid-template-columns:1.05fr 1fr 1.2fr 1.1fr;grid-template-rows:1.15fr .85fr;gap:1vw;min-height:0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:1vw;padding:1.1vw 1.3vw;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .card h2{display:flex;align-items:center;gap:.6vw;font-size:1.35vw;font-weight:700;margin-bottom:.8vw;text-transform:uppercase;letter-spacing:.05em}
   .card h2 .dot{width:.75vw;height:.75vw;border-radius:50%}
@@ -43,6 +43,9 @@
   .upcoming{grid-column:2;grid-row:1}
   .alerts{grid-column:3;grid-row:1 / span 2}
   .hr-card{grid-column:2;grid-row:2}
+  .live-tv{grid-column:4;grid-row:1 / span 2}
+  .live-wrap{position:relative;flex:1;min-height:0;border-radius:.6vw;overflow:hidden;background:#000}
+  .live-wrap iframe{position:absolute;top:50%;left:50%;border:0}
   /* While the Christmas Do plan is showing, free up Service Status's space so
      the HR card can split into a payday half and a plan half, side by side. */
   body.xmas-layout .status{display:none}
@@ -174,6 +177,13 @@
     <h2><i class="dot" style="background:var(--major)"></i>Cyber, Scam &amp; AI</h2>
     <div class="scroll"><div class="scroll-inner" id="alerts"></div></div>
     <div class="rules" id="rules"></div>
+  </section>
+
+  <section class="card live-tv">
+    <h2><i class="dot" style="background:var(--major)"></i>Live: Sky News</h2>
+    <div class="live-wrap">
+      <iframe src="https://www.youtube.com/embed/53SxFKpbKDE?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0&iv_load_policy=3&playsinline=1" title="Sky News live" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+    </div>
   </section>
 
   <section class="card hr-card">
@@ -1168,6 +1178,29 @@ document.querySelectorAll('.scroll:not(.no-autoscroll)').forEach(box => {
     inner.style.transform = `translateY(${-pos}px)`;
   }, 40);
 });
+
+// Size the Sky News iframe to cover its (portrait-shaped) card — a 16:9 video
+// can't just be width:100%/height:100% without stretching or letterboxing, so
+// this scales it up and crops the overflow, same idea as CSS object-fit:cover,
+// which doesn't apply reliably to iframes.
+function sizeLiveVideo() {
+  const wrap = document.querySelector('.live-wrap');
+  const iframe = wrap && wrap.querySelector('iframe');
+  if (!wrap || !iframe) return;
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!w || !h) return;
+  const ratio = 16 / 9;
+  if (w / h > ratio) {
+    iframe.style.width = `${w}px`;
+    iframe.style.height = `${w / ratio}px`;
+  } else {
+    iframe.style.height = `${h}px`;
+    iframe.style.width = `${h * ratio}px`;
+  }
+  iframe.style.transform = 'translate(-50%, -50%)';
+}
+sizeLiveVideo();
+window.addEventListener('resize', sizeLiveVideo);
 
 </script>
 </body>
