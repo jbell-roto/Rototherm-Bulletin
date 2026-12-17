@@ -35,15 +35,15 @@
   .alert .msg{font-size:1.53vw;font-weight:600;line-height:1.35}
   .alert .msg span{color:#fca5a5;font-weight:500}
   @keyframes pulse{50%{opacity:.55}}
-  main{display:grid;grid-template-columns:1.05fr 1fr 1.2fr 1.1fr;grid-template-rows:1.15fr .85fr;gap:1vw;min-height:0}
+  main{display:grid;grid-template-columns:1.05fr 1fr 1.2fr;grid-template-rows:1.15fr .85fr;gap:1vw;min-height:0}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:1vw;padding:1.1vw 1.3vw;display:flex;flex-direction:column;min-height:0;overflow:hidden}
   .card h2{display:flex;align-items:center;gap:.6vw;font-size:1.35vw;font-weight:700;margin-bottom:.8vw;text-transform:uppercase;letter-spacing:.05em}
   .card h2 .dot{width:.75vw;height:.75vw;border-radius:50%}
   .status{grid-column:1;grid-row:2}
   .upcoming{grid-column:2;grid-row:1}
-  .alerts{grid-column:3;grid-row:1 / span 2}
+  .alerts{grid-column:3;grid-row:1}
   .hr-card{grid-column:2;grid-row:2}
-  .live-tv{grid-column:4;grid-row:1 / span 2}
+  .live-tv{grid-column:3;grid-row:2}
   .live-wrap{position:relative;flex:1;min-height:0;border-radius:.6vw;overflow:hidden;background:#000}
   .live-wrap iframe{position:absolute;top:50%;left:50%;border:0}
   /* While the Christmas Do plan is showing, free up Service Status's space so
@@ -117,10 +117,6 @@
   .cat.scam{background:rgba(167,139,250,.18);color:#c4b5fd}
   .cat.ai{background:rgba(245,176,20,.18);color:#fde68a}
   .cat.cyber{background:rgba(96,165,250,.18);color:#93c5fd}
-  .rules{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;margin-top:.8vw}
-  .rule{background:var(--panel2);border-radius:.7vw;padding:.7vw .9vw}
-  .rule b{display:block;font-size:1.71vw;font-weight:800;color:#fde68a}
-  .rule span{font-size:0.947vw;color:var(--muted);line-height:1.3;display:block;margin-top:.1vw}
   footer{display:flex;align-items:center;gap:1vw;height:4vw;border-top:1px solid var(--line);padding:0 1.6vw;margin:0 -1.6vw;background:#0e1628;overflow:hidden}
   .tick-label{flex:none;font-weight:800;font-size:1.04vw;color:#fde68a;letter-spacing:.06em}
   .ticker{flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
@@ -176,7 +172,6 @@
   <section class="card alerts">
     <h2><i class="dot" style="background:var(--major)"></i>Cyber, Scam &amp; AI</h2>
     <div class="scroll"><div class="scroll-inner" id="alerts"></div></div>
-    <div class="rules" id="rules"></div>
   </section>
 
   <section class="card live-tv">
@@ -940,25 +935,6 @@
    "6:00pm: Work event ends"
   ]
  },
- "rules": [
-  {
-   "big": "159",
-   "text": "Bank fraud line"
-  },
-  {
-   "big": "7726",
-   "text": "Forward scam texts"
-  },
-  {
-   "big": "report@phishing.gov.uk",
-   "text": "Forward scam emails",
-   "small": true
-  },
-  {
-   "big": "Stop. Check.",
-   "text": "Pressure = red flag"
-  }
- ],
  "ticker": [
   "It's Fraud Awareness Week – if in doubt, check it out",
   "Lloyds won't contact you on WhatsApp – call 159",
@@ -1088,7 +1064,6 @@ document.getElementById('hs').innerHTML =
     hsTile('RIDDOR', hs.riddor.now, hs.riddor.before, false, 'shield', '167,139,250') +
   `</div>`;
 
-document.getElementById('rules').innerHTML = D.rules.map(r => `<div class="rule"><b style="${r.small?'font-size:1.13vw;padding:.3vw 0':''}">${esc(r.big)}</b><span>${esc(r.text)}</span></div>`).join('');
 document.getElementById('ticker').innerHTML = D.ticker.map(t => `<span>${esc(t)}</span>`).join('');
 document.getElementById('updated').textContent = 'Updated ' + D.updated;
 
