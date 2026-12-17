@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hourly refresh: regenerates the combined fraud/scam/AI/cyber-security alert
+"""Hourly refresh: regenerates the combined cyber-security/scam/AI alert
 in the bulletin-data JSON block using the Claude API with web search. Leaves
 everything else in that block untouched (including healthSafety and rota,
 which are maintained by hand). Skips cleanly (no error) if ANTHROPIC_API_KEY
@@ -23,26 +23,28 @@ BLOCK_RE = re.compile(
     re.S,
 )
 
-CATEGORIES = ("Fraud", "Scam", "AI", "Cyber")
+# Two Cyber items (kept first/top), then one Scam, then one AI.
+CATEGORY_COUNTS = {"Cyber": 2, "Scam": 1, "AI": 1}
+CATEGORY_ORDER = ["Cyber", "Scam", "AI"]
 
 SECTIONS = {
     "alerts": {
         "count": "exactly 4",
         "tag_rule": '"tag" is "hot" for whichever single one of the 4 is most urgent, else "".',
         "topic": (
-            "one item for EACH of these 4 categories, in this order — Fraud, Scam, AI, "
-            "Cyber — the single most important and most up to date UK-relevant item for "
-            "that category: Fraud = bank/payment fraud, account takeover; Scam = phishing, "
-            "deepfakes, impersonation, texts/emails pretending to be banks, HMRC, couriers "
-            "or well-known companies; AI = major AI news relevant to an ordinary office "
-            "worker; Cyber = cyber-security attacks/vulnerabilities relevant to an ordinary "
-            'office worker. Set "category" to exactly one of Fraud/Scam/AI/Cyber, matching '
-            "the item."
+            "4 items in this order — TWO different Cyber items, then one Scam item, then "
+            "one AI item — the single most important and most up to date UK-relevant item(s) "
+            "for each: Cyber = cyber-security attacks/breaches/vulnerabilities relevant to an "
+            "ordinary office worker (use two distinct, genuinely current stories, not the same "
+            "story twice); Scam = phishing, deepfakes, impersonation, texts/emails pretending "
+            "to be banks, HMRC, couriers or well-known companies; AI = major AI news relevant "
+            'to an ordinary office worker. Set "category" to exactly one of Cyber/Scam/AI, '
+            "matching the item."
         ),
     },
 }
 
-ITEM_SHAPE = '{"category": "Fraud", "when": "15 Nov", "title": "...", "tag": "...", "body": "..."}'
+ITEM_SHAPE = '{"category": "Cyber", "when": "15 Nov", "title": "...", "tag": "...", "body": "..."}'
 
 
 def build_prompt(section, today_label):
@@ -110,20 +112,25 @@ def strip_fences(text):
 def validate_items(items):
     if not isinstance(items, list) or not items:
         return False
-    seen = set()
+    counts = {}
     for item in items:
         if not isinstance(item, dict):
             return False
         if not all(k in item for k in ("category", "when", "title", "tag", "body")):
             return False
-        if item["category"] not in CATEGORIES:
+        if item["category"] not in CATEGORY_COUNTS:
             return False
         if not isinstance(item["title"], str) or len(item["title"]) > 60:
             return False
         if not isinstance(item["body"], str) or len(item["body"]) > 90:
             return False
-        seen.add(item["category"])
-    return seen == set(CATEGORIES)
+        counts[item["category"]] = counts.get(item["category"], 0) + 1
+    return counts == CATEGORY_COUNTS
+
+
+def order_items(items):
+    # Keep Cyber items first (in whatever order they came back in), then Scam, then AI.
+    return sorted(items, key=lambda item: CATEGORY_ORDER.index(item["category"]))
 
 
 def fetch_section(api_key, section, today_label):
@@ -134,7 +141,7 @@ def fetch_section(api_key, section, today_label):
         if not validate_items(items):
             print(f"warning[{section}]: output failed validation, leaving unchanged", file=sys.stderr)
             return None
-        return items
+        return order_items(items)
     except Exception as exc:
         print(f"warning[{section}]: could not refresh: {exc}", file=sys.stderr)
         return None
