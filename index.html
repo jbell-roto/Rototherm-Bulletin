@@ -1021,9 +1021,10 @@ renderServices(D.services);
 document.getElementById('statusSrc').textContent = D.statusSource;
 document.getElementById('alerts').innerHTML = items((D.alerts || []).slice(0, 4));
 // HR — payroll cut-off dates are fixed well in advance, so the whole table is
-// embedded here; this just shows whichever row hasn't had its cut-off pass yet.
+// embedded here; this shows whichever row hasn't had its payment date pass yet,
+// so it keeps showing the current period right up until it's actually been paid.
 const fmtUK = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'Europe/London'});
-const nextPayroll = (D.payroll || []).find(p => p.approve >= todayISO);
+const nextPayroll = (D.payroll || []).find(p => p.payment >= todayISO);
 const payrollHtml = nextPayroll
   ? `<div class="hr-item"><span class="hr-lbl">Payday cut-off</span><span class="hr-val">${esc(fmtUK(nextPayroll.approve))}</span></div>`
     + `<div class="hr-item" style="margin-top:.6vw"><span class="hr-lbl">Payment date</span><span class="hr-val">${esc(fmtUK(nextPayroll.payment))}</span></div>`
