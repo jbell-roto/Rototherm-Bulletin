@@ -23,23 +23,23 @@ BLOCK_RE = re.compile(
     re.S,
 )
 
-# Two Cyber items (kept first/top), then one Scam, then one AI.
-CATEGORY_COUNTS = {"Cyber": 2, "Scam": 1, "AI": 1}
+# Three Cyber items (kept first/top), then one Scam, then one AI.
+CATEGORY_COUNTS = {"Cyber": 3, "Scam": 1, "AI": 1}
 CATEGORY_ORDER = ["Cyber", "Scam", "AI"]
 
 SECTIONS = {
     "alerts": {
-        "count": "exactly 4",
-        "tag_rule": '"tag" is "hot" for whichever single one of the 4 is most urgent, else "".',
+        "count": "exactly 5",
+        "tag_rule": '"tag" is "hot" for whichever single one of the 5 is most urgent, else "".',
         "topic": (
-            "4 items in this order — TWO different Cyber items, then one Scam item, then "
+            "5 items in this order — THREE different Cyber items, then one Scam item, then "
             "one AI item — the single most important and most up to date UK-relevant item(s) "
             "for each: Cyber = cyber-security attacks/breaches/vulnerabilities relevant to an "
-            "ordinary office worker (use two distinct, genuinely current stories, not the same "
-            "story twice); Scam = phishing, deepfakes, impersonation, texts/emails pretending "
-            "to be banks, HMRC, couriers or well-known companies; AI = major AI news relevant "
-            'to an ordinary office worker. Set "category" to exactly one of Cyber/Scam/AI, '
-            "matching the item."
+            "ordinary office worker (use three distinct, genuinely current stories, not the "
+            "same story twice); Scam = phishing, deepfakes, impersonation, texts/emails "
+            "pretending to be banks, HMRC, couriers or well-known companies; AI = major AI "
+            'news relevant to an ordinary office worker. Set "category" to exactly one of '
+            "Cyber/Scam/AI, matching the item."
         ),
     },
 }

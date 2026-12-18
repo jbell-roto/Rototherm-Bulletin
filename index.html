@@ -117,10 +117,6 @@
   .cat.scam{background:rgba(167,139,250,.18);color:#c4b5fd}
   .cat.ai{background:rgba(245,176,20,.18);color:#fde68a}
   .cat.cyber{background:rgba(96,165,250,.18);color:#93c5fd}
-  .rules{display:grid;grid-template-columns:1fr 1fr;gap:.6vw;margin-top:.8vw}
-  .rule{background:var(--panel2);border-radius:.7vw;padding:.7vw .9vw}
-  .rule b{display:block;font-size:1.71vw;font-weight:800;color:#fde68a}
-  .rule span{font-size:0.947vw;color:var(--muted);line-height:1.3;display:block;margin-top:.1vw}
   footer{display:flex;align-items:center;gap:1vw;height:4vw;border-top:1px solid var(--line);padding:0 1.6vw;margin:0 -1.6vw;background:#0e1628;overflow:hidden}
   .tick-label{flex:none;font-weight:800;font-size:1.04vw;color:#fde68a;letter-spacing:.06em}
   .ticker{flex:1;overflow:hidden;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
@@ -176,7 +172,6 @@
   <section class="card alerts">
     <h2><i class="dot" style="background:var(--major)"></i>Cyber, Scam &amp; AI</h2>
     <div class="scroll"><div class="scroll-inner" id="alerts"></div></div>
-    <div class="rules" id="rules"></div>
   </section>
 
   <section class="card live-tv">
@@ -793,6 +788,13 @@
    "body": "Apexx supplier breach hit about 500,000 Ryanair passengers."
   },
   {
+   "category": "Cyber",
+   "when": "18 Dec",
+   "title": "ICO: 100+ UK cyber-attacks a week",
+   "tag": "",
+   "body": "Record breach reports this quarter. Stay alert."
+  },
+  {
    "category": "Scam",
    "when": "11 Dec",
    "title": "Fake Nationwide £944.82 texts",
@@ -940,25 +942,6 @@
    "6:00pm: Work event ends"
   ]
  },
- "rules": [
-  {
-   "big": "159",
-   "text": "Bank fraud line"
-  },
-  {
-   "big": "7726",
-   "text": "Forward scam texts"
-  },
-  {
-   "big": "report@phishing.gov.uk",
-   "text": "Forward scam emails",
-   "small": true
-  },
-  {
-   "big": "Stop. Check.",
-   "text": "Pressure = red flag"
-  }
- ],
  "ticker": [
   "It's Fraud Awareness Week – if in doubt, check it out",
   "Lloyds won't contact you on WhatsApp – call 159",
@@ -1023,7 +1006,7 @@ function renderServices(list){
 renderServices(D.services);
 
 document.getElementById('statusSrc').textContent = D.statusSource;
-document.getElementById('alerts').innerHTML = items((D.alerts || []).slice(0, 4));
+document.getElementById('alerts').innerHTML = items((D.alerts || []).slice(0, 5));
 // HR — payroll cut-off dates are fixed well in advance, so the whole table is
 // embedded here; this shows whichever row hasn't had its payment date pass yet,
 // so it keeps showing the current period right up until it's actually been paid.
@@ -1088,7 +1071,6 @@ document.getElementById('hs').innerHTML =
     hsTile('RIDDOR', hs.riddor.now, hs.riddor.before, false, 'shield', '167,139,250') +
   `</div>`;
 
-document.getElementById('rules').innerHTML = D.rules.map(r => `<div class="rule"><b style="${r.small?'font-size:1.13vw;padding:.3vw 0':''}">${esc(r.big)}</b><span>${esc(r.text)}</span></div>`).join('');
 document.getElementById('ticker').innerHTML = D.ticker.map(t => `<span>${esc(t)}</span>`).join('');
 document.getElementById('updated').textContent = 'Updated ' + D.updated;
 
